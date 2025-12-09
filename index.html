@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>External CSS Example</title>
+    <link rel="stylesheet" href="style.css"> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesan Cinta Istimewa dengan Animasi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        /* --- ANIMASI LATAR BELAKANG (BACKGROUND ANIMATION) --- */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            /* Inisialisasi Gradien */
+            background: linear-gradient(-45deg, #ffb6c1, #ff88a3, #ff69b4, #cd5c5c);
+            background-size: 400% 400%; /* Ukuran gradien 4x lipat */
+            animation: gradient-animation 15s ease infinite; /* Animasi berulang */
+            
+            font-family: 'Cormorant Garamond', serif;
+            color: #4a4a4a;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Definisi Animasi Gradien */
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- CONTAINER PESAN UTAMA --- */
+        .message-container {
+            background: rgba(255, 255, 255, 0.9); /* Sedikit lebih solid agar mudah dibaca */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            max-width: 90%;
+            width: 700px;
+            margin-bottom: 50px;
+            border: 2px solid #ff1493;
+            z-index: 10; /* Pastikan teks di atas animasi latar */
+        }
+
+        #typing-text {
+            font-size: 2.2em;
+            font-weight: 400;
+            font-style: italic;
+            min-height: 130px;
+            color: #ff1493;
+            display: inline-block;
+            border-right: 3px solid #ff69b4; 
+            animation: blink-caret .75s step-end infinite;
+            white-space: pre-wrap;
+            overflow: hidden;
+            text-align: left;
+            padding-right: 5px; /* Memberi ruang untuk cursor */
+        }
+
+        /* Animasi Cursor Berkedip */
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #ff69b4; }
+        }
+
+        /* --- ANIMASI SURAT (TIDAK BERUBAH) --- */
+        .envelope-wrapper {
+            position: relative;
+            width: 320px;
+            height: 220px;
+            cursor: pointer;
+            perspective: 1000px;
+            z-index: 10;
+        }
+
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #f08080;
+            border-radius: 10px;
+            transition: transform 0.5s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transform-style: preserve-3d;
+        }
+
+        .envelope-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #f08080;
+            transform-origin: top;
+            transition: transform 0.5s ease-in-out;
+            z-index: 2;
+        }
+
+        .envelope-top::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-style: solid;
+            border-width: 0 160px 110px 160px;
+            border-color: transparent transparent #cd5c5c transparent;
+            z-index: 3;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .letter {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: calc(100% - 30px);
+            height: calc(100% - 30px);
+            background: #fff;
+            border-radius: 5px;
+            padding: 25px;
+            box-sizing: border-box;
+            color: #8b0000;
+            font-size: 2em;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: translateY(100%) scaleY(0); 
+            opacity: 0;
+            transition: transform 0.6s, opacity 0.6s;
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .envelope-top {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(0) scaleY(1);
+            opacity: 1;
+            transition-delay: 0.3s;
+        }
+        
+        .click-instruction {
+            margin-top: 30px;
+            font-size: 1.4em;
+            color: #8b0000;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 5px 15px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="message-container">
+        <p id="typing-text"></p>
+    </div>
+
+    <div class="envelope-wrapper" onclick="openEnvelope()">
+        <div class="envelope">
+            <div class="letter">
+                **I LOVE YOU SAYANGKU** 💖
+            </div>
+            <div class="envelope-top"></div>
+        </div>
+        <p class="click-instruction">Klik Amplop Rahasia Ini!</p>
+    </div>
+
+    <script>
+        const text = "Sayangku, kamu adalah rumah tempat hatiku selalu ingin kembali, dan cahaya yang menerangi setiap langkahku. Terima kasih sudah menjadi alasan di balik senyumku. Aku mencintaimu, hari ini, besok, dan selamanya.";
+        const typingElement = document.getElementById('typing-text');
+        let index = 0;
+        const speed = 70; // Kecepatan ketikan (milidetik per karakter)
+
+        function typeWriter() {
+            if (index < text.length) {
+                typingElement.textContent += text.charAt(index);
+                index++;
+                setTimeout(typeWriter, speed);
+            } else {
+                // Hentikan animasi cursor setelah selesai mengetik
+                typingElement.style.borderRight = 'none';
+            }
+        }
+
+        function openEnvelope() {
+            const wrapper = document.querySelector('.envelope-wrapper');
+            wrapper.classList.toggle('open');
+        }
+
+        document.addEventListener('DOMContentLoaded', typeWriter);
+    </script>
+
+</body>
+</html>
